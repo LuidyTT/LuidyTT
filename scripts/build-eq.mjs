@@ -41,7 +41,7 @@ function scaleFor(weekly) {
   return nz.length >= MIN_ACTIVE_FOR_CLAMP ? nz[Math.floor(0.95 * (nz.length - 1))] : nz[nz.length - 1];
 }
 
-export function renderEq(weekly, total) {
+export function renderEq(weekly, total, theme = null) {
   const n = weekly.length;
   const slot = CHART_W / Math.max(n, MIN_SLOTS);
   const bw = +(slot * 0.68).toFixed(2);
@@ -88,13 +88,17 @@ export function renderEq(weekly, total) {
   </g>
 </g>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${synced ? `Contribution graph: ${Math.max(0, Math.round(total))} contributions in the last year, drawn as an equalizer above a road.` : 'Contribution graph waiting for the first sync.'}">
+  const [barBase, barTop] = theme?.bars ?? [palette.titaniumDim, palette.titanium];
+  // Only the accent changes with a theme; decorations keep their own colors.
+  const tint = (s) => (theme ? s.replaceAll(palette.champagne, theme.accent) : s);
+
+  return tint(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${synced ? `Contribution graph: ${Math.max(0, Math.round(total))} contributions in the last year, drawn as an equalizer above a road.` : 'Contribution graph waiting for the first sync.'}">
 <defs>
   <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="${palette.bg}"/><stop offset="0.7" stop-color="#172130"/><stop offset="1" stop-color="#2c394b"/>
   </linearGradient>
   <linearGradient id="barfill" gradientUnits="userSpaceOnUse" x1="0" y1="${BASE}" x2="0" y2="${BASE - MAX_H}">
-    <stop offset="0" stop-color="${palette.titaniumDim}"/><stop offset="1" stop-color="${palette.titanium}"/>
+    <stop offset="0" stop-color="${barBase}"/><stop offset="1" stop-color="${barTop}"/>
   </linearGradient>
   <linearGradient id="scanfill" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="${palette.cyan}" stop-opacity="0"/><stop offset="1" stop-color="${palette.cyan}" stop-opacity="0.35"/>
@@ -111,12 +115,12 @@ ${palms(VPX, HORIZON, H)}
 </rect>
 <rect y="${BASE - 2}" width="${W}" height="6" fill="${palette.champagne}" opacity="0.1"/>
 <rect y="${HORIZON}" width="${W}" height="2" fill="${palette.champagne}" opacity="0.6"/>
-${delorean}
+`) + (theme ? `${theme.road()}\n` : '') + tint(`${delorean}
 ${pixelText('CONTRIBUTIONS', 3, X0, 28, palette.titanium)}
 ${pixelText(totalLabel, 3, W - X0 - textWidth(totalLabel, 3), 28, palette.champagne)}
 ${frame(W, H)}
 </svg>
-`;
+`);
 }
 
 export const placeholderEq = () => renderEq(Array(MIN_SLOTS).fill(0), null);

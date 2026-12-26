@@ -89,7 +89,7 @@ function reveal() {
 const anim = (attr, values, keyTimes, extra = '') =>
   `<animate attributeName="${attr}" values="${values}" keyTimes="${keyTimes}" dur="${LOOP}" repeatCount="indefinite" ${extra}/>`;
 
-export function renderBanner() {
+export function renderBanner(theme = null) {
   const padLights = Array.from({ length: 8 }, (_, i) =>
     `<rect x="${852 + i * 40}" y="${GROUND - 8}" width="8" height="6" fill="${palette.cyan}"><animate attributeName="opacity" values="1;0.25;1" dur="1.6s" begin="${(i * 0.2).toFixed(1)}s" repeatCount="indefinite"/></rect>`).join('');
   const hudRight = 'GOIANIA - BR';
@@ -176,8 +176,8 @@ ${stars}
     <rect x="6" y="18" width="4" height="4" fill="${palette.champagne}"><animate attributeName="opacity" values="1;0.1;1" dur="4s" begin="-1.3s" repeatCount="indefinite"/></rect>
   </g>
   <rect x="48" y="32" width="6" height="6" fill="${palette.cyan}"><animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/></rect>
-  ${pixelText('// SYSTEM ONLINE', 3, 64, 28, palette.titaniumDim)}
-  ${pixelText(hudRight, 3, W - 48 - textWidth(hudRight, 3), 28, palette.titaniumDim)}
+  ${pixelText(theme?.greeting ?? '// SYSTEM ONLINE', 3, 64, 28, palette.titaniumDim)}
+  ${pixelText(hudRight, 3, W - 48 - textWidth(hudRight, 3), 28, palette.titaniumDim)}${theme ? theme.banner() : ''}
 </g>
 ${frame(W, H)}
 </svg>

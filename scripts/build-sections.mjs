@@ -90,12 +90,16 @@ const HEADERS = [
   ['05', 'CONTACT', 'OPEN CHANNEL'],
 ];
 
+export function sectionFiles() {
+  return {
+    ...Object.fromEntries(HEADERS.map(([num, title, tag]) => [`header-${num}.svg`, renderHeader(num, title, tag)])),
+    'garage.svg': renderGarage(),
+  };
+}
+
 export function writeSections(outDir) {
   mkdirSync(outDir, { recursive: true });
-  for (const [num, title, tag] of HEADERS) {
-    writeFileSync(resolve(outDir, `header-${num}.svg`), renderHeader(num, title, tag));
-  }
-  writeFileSync(resolve(outDir, 'garage.svg'), renderGarage());
+  for (const [name, svg] of Object.entries(sectionFiles())) writeFileSync(resolve(outDir, name), svg);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
